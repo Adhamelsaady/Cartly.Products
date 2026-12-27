@@ -1,30 +1,50 @@
 # Mission
 
-> Status: **Draft** — to be completed together before the first feature.
+> Status: **Ready for review**
 
 ## Purpose
 
-`Cartly.Products` is the **Products service** of the Cartly platform. It owns the product catalog: _TBD — one or two sentences on what problem this service solves._
+`Cartly.Products` is the **Products microservice** of the Cartly e-commerce platform. It is the only owner of product data and offers a REST API to create, read, search, update and delete products.
 
-## Users / Consumers
+The service is built as a course assignment. The goal is to show clean layering (data access, business logic, API), the repository pattern, request validation and global error handling in ASP.NET Core.
 
-- _TBD — e.g. storefront frontend, admin dashboard, other Cartly services (Cart, Orders, Inventory?)_
+## Consumers
+
+- **Angular frontend** at `http://localhost:4200` (needs CORS)
+- Other Cartly services that need product data (later)
 
 ## Responsibilities (in scope)
 
-- _TBD — e.g. create / update / delete products_
-- _TBD — e.g. categories, pricing, search & filtering_
+- Store products in **MySQL**
+- **CRUD** on products
+- **Search** by product ID, and a "contains" search on product name or category
+- **Validate** incoming requests and return detailed `400 Bad Request` errors
+- **Handle unhandled exceptions globally**: log them and return a generic `500`
+- Generate **API documentation** with Swagger
+
+## Product model
+
+| Field | Type | Notes |
+|---|---|---|
+| `ProductID` | `Guid` | Primary key |
+| `ProductName` | `string` | |
+| `Category` | `string` | Free text, not a separate entity |
+| `UnitPrice` | `double?` | |
+| `QuantityInStock` | `int?` | |
 
 ## Out of scope
 
-- _TBD — e.g. stock levels, orders, payments, user accounts (owned by other services?)_
+- Authentication and authorization
+- Categories as their own entity / category management
+- Orders, carts, payments, users (owned by other services)
+- Pagination, sorting, caching, events or messaging
+- Automated tests (manual checks via the `.http` file and Swagger)
 
 ## Success criteria
 
-- _TBD — e.g. response times, availability, API stability guarantees_
-
-## Open questions
-
-- Is Cartly a microservices platform, and which sibling services exist?
-- Who is allowed to write products (admins only? sellers / multi-vendor?)
-- Is this a learning/portfolio project or production-bound?
+- Every endpoint in the roadmap works against a real MySQL database
+- Invalid input returns `400` with field-level validation errors
+- No stack traces leak to clients; unhandled errors are logged and return `500`
+- Swagger UI shows every endpoint
+- The Angular app on `localhost:4200` can call the API
+- The Docker image builds and runs

@@ -1,6 +1,6 @@
 # Tech Stack
 
-> Status: **Draft** — known facts are filled in from the current codebase; _TBD_ items to be decided.
+> Status: **Ready for review**
 
 ## Runtime & language
 
@@ -8,51 +8,90 @@
 |---|---|---|
 | Language | C# (nullable enabled, implicit usings) | |
 | Framework | .NET 9 / ASP.NET Core | `net9.0` |
-| API style | Controllers | `AddControllers()` / `MapControllers()` |
-| API docs | `Microsoft.AspNetCore.OpenApi` | `/openapi/v1.json` in Development; UI (Scalar / Swagger UI) _TBD_ |
+| API style | **Minimal APIs** | Endpoints grouped in a static `ProductAPIEndpoints` class (`MapProductAPIEndpoints()` extension on `IEndpointRouteBuilder`). The current `AddControllers()` / `MapControllers()` setup is removed. |
+| API docs | **Swashbuckle.AspNetCore** (Swagger UI) | The .NET 9 template no longer ships Swagger UI. Swashbuckle replaces `Microsoft.AspNetCore.OpenApi`. |
 
-## Solution structure
+## Solution structure & layering
 
-| Project | Role |
+The current project names stay. They map onto the assignment's layers like this:
+
+| Project | Assignment layer | Contains | References |
+|---|---|---|---|
+| `Cartly.Products.Api` | API Layer | `ProductAPIEndpoints`, `ExceptionHandlingMiddleware`, CORS, Swagger, `Program.cs` | Core, Infrastructure |
+| `Cartly.Products.Core` | Business Logic Layer | `Product` entity, `IProductsRepository`, DTOs, Mapster config, `IProductsService` / `ProductsService`, validators | — |
+| `Cartly.Products.Infrastructure` | Data Access Layer | `ApplicationDbContext`, `ProductsRepository`, EF configuration, migrations | Core |
+
+**Dependency rule:** Core depends on nothing. Infrastructure implements the interfaces Core defines (dependency inversion). The Api project wires everything together.
+
+> Note: the assignment puts the entity and `IProductsRepository` in the DAL. Here they live in **Core**, so Core never references Infrastructure. The responsibilities are the same; only the place they live changes.
+
+Each project exposes one extension in `DependencyInjection.cs`:
+- `AddCore()`: services, validators, Mapster config
+- `AddInfrastructure(IConfiguration)`: `ApplicationDbContext` (MySQL), `ProductsRepository`
+
+### Folder layout
+
+```
+Cartly.Products.Core/
+  Entities/Product.cs
+  RepositoryContracts/IProductsRepository.cs
+  DTOs/ProductResponse.cs, ProductAddRequest.cs, ProductUpdateRequest.cs
+  ServiceContracts/IProductsService.cs
+  Services/ProductsService.cs
+  Validators/ProductAddRequestValidator.cs, ProductUpdateRequestValidator.cs
+  Mappings/ProductMappingConfig.cs
+Cartly.Products.Infrastructure/
+  DbContext/ApplicationDbContext.cs
+  Repositories/ProductsRepository.cs
+  Migrations/
+Cartly.Products.Api/
+  Endpoints/ProductAPIEndpoints.cs
+  Middleware/ExceptionHandlingMiddleware.cs
+```
+
+## Data access
+
+| Item | Choice | Notes |
+|---|---|---|
+| Database | **MySQL 8** | Runs locally in Docker |
+| ORM | **EF Core 9** | |
+| MySQL provider | **Pomelo.EntityFrameworkCore.MySql 9.x** | |
+| Schema management | **EF Core migrations** | Migrations in Infrastructure; `dotnet ef` run with Api as the startup project |
+| Connection string | `ConnectionStrings:DefaultConnection` in `appsettings`, overridable by environment variable (Docker) | |
+
+### Repository contract
+
+| Method | Purpose |
 |---|---|
-| `Cartly.Products.Api` | HTTP entry point: controllers, middleware, composition root |
-| `Cartly.Products.Core` | Domain + application logic; no infrastructure dependencies |
-| `Cartly.Products.Infrastructure` | Persistence & external integrations; references Core |
+| `GetProducts()` | All products |
+| `GetProductsByCondition(Expression<Func<Product,bool>>)` | Products matching a condition (used for search) |
+| `GetProductByCondition(Expression<Func<Product,bool>>)` | A single product or `null` |
+| `AddProduct(Product)` | Insert, returns the saved entity |
+| `UpdateProduct(Product)` | Update, returns `null` if not found |
+| `DeleteProduct(Guid)` | Returns `true` if deleted, `false` if not found |
 
-Each layer exposes an `Add<Layer>()` extension in `DependencyInjection.cs`.
-Dependency rule: `Api → Core, Infrastructure`; `Infrastructure → Core`; `Core →` nothing.
-
-## Data & integrations
-
-| Item | Choice |
-|---|---|
-| Database | _TBD (PostgreSQL / SQL Server / MongoDB?)_ |
-| Data access | _TBD (EF Core / Dapper?)_ |
-| Caching | _TBD_ |
-| Messaging / events | _TBD (RabbitMQ / MassTransit / none?)_ |
-| Authentication | _TBD (JWT from an identity service?)_ |
+All methods are `async` (`Task<…>`).
 
 ## Cross-cutting
 
-| Item | Choice |
-|---|---|
-| Validation | _TBD (FluentValidation / DataAnnotations?)_ |
-| Mapping | _TBD (manual / Mapster / AutoMapper?)_ |
-| Error handling | _TBD (ProblemDetails?)_ |
-| Logging | _TBD (built-in / Serilog?)_ |
+| Item | Choice | Notes |
+|---|---|---|
+| Validation | **FluentValidation** (`FluentValidation.DependencyInjectionExtensions`) | Endpoints call `IValidator<T>` explicitly; failures return `Results.ValidationProblem(errors)`, which is a 400 with a field-to-messages dictionary |
+| Mapping | **Mapster** | `TypeAdapterConfig` registered in `AddCore()`; entity ↔ DTO with `.Adapt<T>()` |
+| Error handling | Custom `ExceptionHandlingMiddleware` | Registered first in the pipeline; logs with `ILogger`; returns 500 with a generic `ProblemDetails` JSON body (no exception details) |
+| Logging | Built-in `ILogger` | |
+| CORS | Named policy allowing `http://localhost:4200` | Any header, any method |
 
 ## Testing
 
-| Item | Choice |
-|---|---|
-| Unit tests | _TBD (xUnit / NUnit?)_ |
-| Integration tests | _TBD (WebApplicationFactory + Testcontainers?)_ |
-| Assertions / mocking | _TBD_ |
+No automated tests, by decision. Verification is manual:
+- `Cartly.Products.Api.http` covers every endpoint and the error cases
+- Swagger UI
+- Each feature's `validation.md` lists its checks
 
 ## Build & deploy
 
 | Item | Choice |
 |---|---|
-| Container | Docker — multi-stage `src/Cartly.Products.Api/Dockerfile`, build context = repo root, ports 8080/8081 |
-| Local orchestration | _TBD (docker-compose / .NET Aspire?)_ |
-| CI/CD | _TBD (GitHub Actions?)_ |
+| Container | Docker: existing multi-stage `src/Cartly.Products.Api/Dockerfile`, build context = repo root, ports 8080/8081 |
+| Local orchestration | `docker-compose.yml` at the repo root with `mysql` + `products-api` |

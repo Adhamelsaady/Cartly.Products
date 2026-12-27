@@ -1,23 +1,32 @@
 # Roadmap
 
-> Status: **Draft** — order and scope to be agreed before the first feature.
+> Status: **Ready for review**
 
 Statuses: `Planned` · `In Spec` · `In Progress` · `Done`
 
-| # | Feature | Spec folder | Status |
+| # | Feature | Assignment part | Spec folder | Status |
+|---|---|---|---|---|
+| 1 | **Data access**: `Product` entity + `IProductsRepository` (Core); `ApplicationDbContext`, `ProductsRepository`, MySQL registration, initial migration (Infrastructure); `docker-compose.yml` with MySQL | DAL 1–4 | — | Planned |
+| 2 | **Business logic**: DTOs, Mapster config, `IProductsService` + `ProductsService`, FluentValidation validators | BLL 1–3 | — | Planned |
+| 3 | **Product API endpoints**: switch from Controllers to Minimal APIs, `ProductAPIEndpoints` with all 6 routes, validation returning 400 | API 1–2 | — | Planned |
+| 4 | **Global exception handling**: middleware that logs and returns a generic 500 | API 3 | — | Planned |
+| 5 | **Swagger & CORS**: Swagger UI (Swashbuckle), CORS policy for `http://localhost:4200` | Bonus | — | Planned |
+
+## Endpoint contract (target)
+
+| Method | Route | Success | Errors |
 |---|---|---|---|
-| 1 | _TBD_ | — | Planned |
-| 2 | _TBD_ | — | Planned |
-| 3 | _TBD_ | — | Planned |
+| GET | `/api/products` | 200 `ProductResponse[]` | |
+| GET | `/api/products/search/product-id/{productId:guid}` | 200 `ProductResponse` | 404 |
+| GET | `/api/products/search/{searchString}` | 200 `ProductResponse[]`: name **or** category contains `searchString` | |
+| POST | `/api/products` | 201 `ProductResponse` (+ `Location` header) | 400 |
+| PUT | `/api/products` (ID in body) | 200 `ProductResponse` | 400, 404 |
+| DELETE | `/api/products/{productId:guid}` | 204 No Content | 404 |
 
-## Candidate features (unordered, to discuss)
+Any unhandled exception on any route returns 500 with a generic body.
 
-- Foundation: persistence setup, error handling, health checks
-- Product CRUD
-- Categories
-- Search, filtering, sorting & pagination
-- Product images / media
-- Authentication & authorization for write endpoints
-- Publishing product events for other services
-- Caching
-- Observability (structured logging, tracing, metrics)
+Note: the assignment's `/api/products/products/search/{searchString}` is treated as a typo for the route above.
+
+## Later (not in the assignment)
+
+- Health checks
