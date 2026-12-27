@@ -1,0 +1,7 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/Cartly.Products.Api/Cartly.Products.Api.csproj" />
+    <Project Path="src/Cartly.Products.Core/Cartly.Products.Core.csproj" />
+    <Project Path="src/Cartly.Products.Infrastructure/Cartly.Products.Infrastructure.csproj" />
+  </Folder>
+</Solution>
