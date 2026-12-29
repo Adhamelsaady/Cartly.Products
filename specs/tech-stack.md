@@ -53,11 +53,12 @@ Cartly.Products.Api/
 
 | Item | Choice | Notes |
 |---|---|---|
-| Database | **MySQL 8** | Runs locally in Docker |
+| Database | **MySQL 8.x** | Installed and set up by the developer |
 | ORM | **EF Core 9** | |
 | MySQL provider | **Pomelo.EntityFrameworkCore.MySql 9.x** | |
-| Schema management | **EF Core migrations** | Migrations in Infrastructure; `dotnet ef` run with Api as the startup project |
-| Connection string | `ConnectionStrings:DefaultConnection` in `appsettings`, overridable by environment variable (Docker) | |
+| Schema management | **EF Core migrations, applied by hand** | Migrations in Infrastructure; `dotnet ef database update` with Api as the startup project; no auto-migrate at startup |
+| Seed data | `HasData` in `ApplicationDbContext` | A few sample products, included in the migration |
+| Connection string | `ConnectionStrings:DefaultConnection` in `appsettings` | Added by the developer once MySQL is ready |
 
 ### Repository contract
 
@@ -93,5 +94,5 @@ No automated tests, by decision. Verification is manual:
 
 | Item | Choice |
 |---|---|
-| Container | Docker: existing multi-stage `src/Cartly.Products.Api/Dockerfile`, build context = repo root, ports 8080/8081 |
-| Local orchestration | `docker-compose.yml` at the repo root with `mysql` + `products-api` |
+| Run locally | `dotnet run --project src/Cartly.Products.Api` |
+| Container | **Out of scope for now.** The existing `Dockerfile` stays untouched. |

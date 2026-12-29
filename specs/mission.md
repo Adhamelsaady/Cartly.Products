@@ -39,6 +39,7 @@ The service is built as a course assignment. The goal is to show clean layering 
 - Orders, carts, payments, users (owned by other services)
 - Pagination, sorting, caching, events or messaging
 - Automated tests (manual checks via the `.http` file and Swagger)
+- Docker / docker-compose (not for now)
 
 ## Success criteria
 
@@ -47,4 +48,3 @@ The service is built as a course assignment. The goal is to show clean layering 
 - No stack traces leak to clients; unhandled errors are logged and return `500`
 - Swagger UI shows every endpoint
 - The Angular app on `localhost:4200` can call the API
-- The Docker image builds and runs

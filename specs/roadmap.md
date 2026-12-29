@@ -6,7 +6,7 @@ Statuses: `Planned` · `In Spec` · `In Progress` · `Done`
 
 | # | Feature | Assignment part | Spec folder | Status |
 |---|---|---|---|---|
-| 1 | **Data access**: `Product` entity + `IProductsRepository` (Core); `ApplicationDbContext`, `ProductsRepository`, MySQL registration, initial migration (Infrastructure); `docker-compose.yml` with MySQL | DAL 1–4 | — | Planned |
+| 1 | **Data access**: `Product` entity + `IProductsRepository` (Core); `ApplicationDbContext`, `ProductsRepository`, MySQL registration, initial migration with seed data (Infrastructure) | DAL 1–4 | [2026-12-27-data-access](2026-12-27-data-access/) | In Progress |
 | 2 | **Business logic**: DTOs, Mapster config, `IProductsService` + `ProductsService`, FluentValidation validators | BLL 1–3 | — | Planned |
 | 3 | **Product API endpoints**: switch from Controllers to Minimal APIs, `ProductAPIEndpoints` with all 6 routes, validation returning 400 | API 1–2 | — | Planned |
 | 4 | **Global exception handling**: middleware that logs and returns a generic 500 | API 3 | — | Planned |
