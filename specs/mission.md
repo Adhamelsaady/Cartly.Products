@@ -15,7 +15,7 @@ The service is built as a course assignment. The goal is to show clean layering 
 
 ## Responsibilities (in scope)
 
-- Store products in **MySQL**
+- Store products in **PostgreSQL**
 - **CRUD** on products
 - **Search** by product ID, and a "contains" search on product name or category
 - **Validate** incoming requests and return detailed `400 Bad Request` errors
@@ -43,7 +43,7 @@ The service is built as a course assignment. The goal is to show clean layering 
 
 ## Success criteria
 
-- Every endpoint in the roadmap works against a real MySQL database
+- Every endpoint in the roadmap works against a real PostgreSQL database
 - Invalid input returns `400` with field-level validation errors
 - No stack traces leak to clients; unhandled errors are logged and return `500`
 - Swagger UI shows every endpoint

@@ -2,20 +2,20 @@
 
 - **Date:** 2026-12-27
 - **Roadmap item:** #1
-- **Status:** Approved
+- **Status:** Done — amended 2026-12-29 (MySQL → PostgreSQL)
 
 ## Summary
 
-Build the persistence foundation of the Products service: the `Product` entity, the repository contract, an EF Core `ApplicationDbContext` on MySQL, the repository implementation, DI registration, and an initial migration that includes a little seed data. No business logic and no endpoints yet; those are features #2 and #3.
+Build the persistence foundation of the Products service: the `Product` entity, the repository contract, an EF Core `ApplicationDbContext` on PostgreSQL, the repository implementation, DI registration, and an initial migration that includes a little seed data. No business logic and no endpoints yet; those are features #2 and #3.
 
 ## User stories
 
-- As the **business logic layer**, I want an `IProductsRepository` abstraction so I can read and write products without knowing about EF Core or MySQL.
+- As the **business logic layer**, I want an `IProductsRepository` abstraction so I can read and write products without knowing about EF Core or PostgreSQL.
 - As a **developer**, I want an EF Core migration I can apply by hand to create the `Products` table with sample data.
 
 ## Prerequisite (owner: you)
 
-A running MySQL 8.x instance and a connection string in `ConnectionStrings:DefaultConnection` (appsettings). This is needed before the migration step; see plan step 6.
+A running PostgreSQL instance (local PostgreSQL 18) and a connection string in `ConnectionStrings:DefaultConnection` (appsettings). This is needed before the migration step; see plan step 6.
 
 ## Functional requirements
 
@@ -25,10 +25,10 @@ A running MySQL 8.x instance and a connection string in `ConnectionStrings:Defau
 
 | Property | C# type | DB column | Constraint |
 |---|---|---|---|
-| `ProductID` | `Guid` | `char(36)` | Primary key |
-| `ProductName` | `string` | `varchar(100)` | Required |
-| `Category` | `string` | `varchar(100)` | Required |
-| `UnitPrice` | `double?` | `double` | Nullable |
+| `ProductID` | `Guid` | `uuid` | Primary key |
+| `ProductName` | `string` | `character varying(100)` | Required |
+| `Category` | `string` | `character varying(100)` | Required |
+| `UnitPrice` | `double?` | `double precision` | Nullable |
 | `QuantityInStock` | `int?` | `int` | Nullable |
 
 **FR-2** The entity has no EF Core attributes. All mapping lives in Infrastructure, so Core stays free of EF Core.
@@ -74,7 +74,7 @@ A running MySQL 8.x instance and a connection string in `ConnectionStrings:Defau
 ### Dependency injection
 
 **FR-8** The signature changes to `AddInfrastructure(this IServiceCollection, IConfiguration)`. It registers:
-- `ApplicationDbContext` via `UseMySql(connectionString, MySqlServerVersion 8.4)`. The server version is explicit, not `AutoDetect`, so the app and `dotnet ef migrations add` don't need a live database.
+- `ApplicationDbContext` via `UseNpgsql(connectionString)`. Npgsql doesn't connect at registration, so the app and `dotnet ef migrations add` don't need a live database.
 - `IProductsRepository → ProductsRepository` as **scoped**.
 
 **FR-9** The connection string is read from `ConnectionStrings:DefaultConnection`. If it is missing or empty, startup fails with a clear message.
@@ -91,22 +91,38 @@ A running MySQL 8.x instance and a connection string in `ConnectionStrings:Defau
 
 ### Configuration
 
-**FR-14** The connection string is **not** written by this feature. You add `ConnectionStrings:DefaultConnection` to appsettings once MySQL is set up.
+**FR-14** The connection string is **not** written by this feature. You add `ConnectionStrings:DefaultConnection` to appsettings once PostgreSQL is set up.
 
 ## Non-functional requirements
 
-- **NFR-1** Core gets **no** new package references. EF Core and Pomelo are referenced only by Infrastructure, plus `Microsoft.EntityFrameworkCore.Design` in Api for tooling.
-- **NFR-2** All package versions stay on the .NET 9 line (EF Core 9.x, Pomelo 9.x).
+- **NFR-1** Core gets **no** new package references. EF Core and Npgsql are referenced only by Infrastructure, plus `Microsoft.EntityFrameworkCore.Design` in Api for tooling.
+- **NFR-2** All package versions stay on the .NET 9 line (EF Core 9.x, Npgsql 9.x).
 - **NFR-3** The build produces no new warnings.
 
 ## Acceptance criteria
 
-- [ ] AC-1: `dotnet build` succeeds for the whole solution.
-- [ ] AC-2: `Cartly.Products.Core.csproj` has no EF Core or MySQL package reference.
-- [ ] AC-3: The `InitialCreate` migration exists. It creates `Products` as in FR-1 and inserts the 5 seed rows from FR-6.
-- [ ] AC-4: After `dotnet ef database update`, the `Products` table exists in MySQL with the 5 seed rows.
-- [ ] AC-5: With a valid connection string, the API starts without errors.
-- [ ] AC-6: With no connection string, the API fails at startup with a clear message.
+- [x] AC-1: `dotnet build` succeeds for the whole solution.
+- [x] AC-2: `Cartly.Products.Core.csproj` has no EF Core or database-provider package reference.
+- [x] AC-3: The `InitialCreate` migration exists. It creates `Products` as in FR-1 and inserts the 5 seed rows from FR-6.
+- [x] AC-4: After `dotnet ef database update`, the `Products` table exists in PostgreSQL with the 5 seed rows.
+- [x] AC-5: With a valid connection string, the API starts without errors.
+- [x] AC-6: With no connection string, the API fails at startup with a clear message.
+
+## Amendment — 2026-12-29: MySQL → PostgreSQL
+
+The database changes from MySQL to **PostgreSQL**. This deliberately departs from the assignment, which says to use MySQL.
+
+| Area | Before | After |
+|---|---|---|
+| Provider package | `Pomelo.EntityFrameworkCore.MySql` 9.0.0 | `Npgsql.EntityFrameworkCore.PostgreSQL` 9.0.x |
+| Registration | `UseMySql(cs, MySqlServerVersion)` | `UseNpgsql(cs)` |
+| Column types | `char(36)`, `varchar(100)`, `double` | `uuid`, `character varying(100)`, `double precision` |
+| Migration | MySQL `InitialCreate` (never applied) | Deleted and generated again for PostgreSQL |
+| Connection string | `Server=…;Database=…;User=…` | `Host=…;Port=5432;Database=…;Username=…;Password=…` |
+
+The entity, repository contract, repository implementation and seed data stay the same.
+
+**Naming:** table and column names stay PascalCase (`"Products"`, `"ProductID"`). PostgreSQL treats quoted names as case-sensitive, so in raw SQL you must quote them: `SELECT * FROM "Products";`
 
 ## Out of scope
 

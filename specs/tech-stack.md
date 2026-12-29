@@ -27,7 +27,7 @@ The current project names stay. They map onto the assignment's layers like this:
 
 Each project exposes one extension in `DependencyInjection.cs`:
 - `AddCore()`: services, validators, Mapster config
-- `AddInfrastructure(IConfiguration)`: `ApplicationDbContext` (MySQL), `ProductsRepository`
+- `AddInfrastructure(IConfiguration)`: `ApplicationDbContext` (PostgreSQL), `ProductsRepository`
 
 ### Folder layout
 
@@ -53,12 +53,12 @@ Cartly.Products.Api/
 
 | Item | Choice | Notes |
 |---|---|---|
-| Database | **MySQL 8.x** | Installed and set up by the developer |
+| Database | **PostgreSQL 18** | Installed locally and set up by the developer. Replaces MySQL, which the assignment specifies (decision of 2026-12-29). |
 | ORM | **EF Core 9** | |
-| MySQL provider | **Pomelo.EntityFrameworkCore.MySql 9.x** | |
+| PostgreSQL provider | **Npgsql.EntityFrameworkCore.PostgreSQL 9.x** | |
 | Schema management | **EF Core migrations, applied by hand** | Migrations in Infrastructure; `dotnet ef database update` with Api as the startup project; no auto-migrate at startup |
 | Seed data | `HasData` in `ApplicationDbContext` | A few sample products, included in the migration |
-| Connection string | `ConnectionStrings:DefaultConnection` in `appsettings` | Added by the developer once MySQL is ready |
+| Connection string | `ConnectionStrings:DefaultConnection` in `appsettings` | Added by the developer. Format: `Host=localhost;Port=5432;Database=…;Username=…;Password=…` |
 
 ### Repository contract
 

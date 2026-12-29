@@ -11,10 +11,6 @@ public static class DependencyInjection
 {
     private const string ConnectionStringName = "DefaultConnection";
 
-    // Explicit version instead of ServerVersion.AutoDetect so startup and
-    // `dotnet ef migrations add` do not need a live database connection.
-    private static readonly MySqlServerVersion MySqlVersion = new(new Version(8, 4, 0));
-
     public static IServiceCollection AddInfrastructure(this IServiceCollection services, IConfiguration configuration)
     {
         var connectionString = configuration.GetConnectionString(ConnectionStringName);
@@ -27,7 +23,7 @@ public static class DependencyInjection
         }
 
         services.AddDbContext<ApplicationDbContext>(options =>
-            options.UseMySql(connectionString, MySqlVersion));
+            options.UseNpgsql(connectionString));
 
         services.AddScoped<IProductsRepository, ProductsRepository>();
 
