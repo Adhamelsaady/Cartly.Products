@@ -1,4 +1,5 @@
 using System.Linq.Expressions;
+using Cartly.Products.Core.Common;
 using Cartly.Products.Core.Entities;
 
 namespace Cartly.Products.Core.RepositoryContracts;
@@ -13,6 +14,12 @@ public interface IProductsRepository
 
     /// <summary>Returns every product matching <paramref name="condition"/>.</summary>
     Task<IEnumerable<Product>> GetProductsByCondition(Expression<Func<Product, bool>> condition);
+
+    /// <summary>Returns one page of all products, ordered by <c>ProductName</c> then <c>ProductID</c>.</summary>
+    Task<PagedResult<Product>> GetProductsPaged(PaginationParameters pagination);
+
+    /// <summary>Returns one page of products matching <paramref name="condition"/>, ordered by <c>ProductName</c> then <c>ProductID</c>.</summary>
+    Task<PagedResult<Product>> GetProductsByConditionPaged(Expression<Func<Product, bool>> condition, PaginationParameters pagination);
 
     /// <summary>Returns the first product matching <paramref name="condition"/>, or <c>null</c>.</summary>
     Task<Product?> GetProductByCondition(Expression<Func<Product, bool>> condition);

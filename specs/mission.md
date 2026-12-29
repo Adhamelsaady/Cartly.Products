@@ -18,6 +18,7 @@ The service is built as a course assignment. The goal is to show clean layering 
 - Store products in **PostgreSQL**
 - **CRUD** on products
 - **Search** by product ID, and a "contains" search on product name or category
+- **Paginate** list results (page number and size, max 50, ordered by name). Added 2026-12-29.
 - **Validate** incoming requests and return detailed `400 Bad Request` errors
 - **Handle unhandled exceptions globally**: log them and return a generic `500`
 - Generate **API documentation** with Swagger
@@ -37,7 +38,7 @@ The service is built as a course assignment. The goal is to show clean layering 
 - Authentication and authorization
 - Categories as their own entity / category management
 - Orders, carts, payments, users (owned by other services)
-- Pagination, sorting, caching, events or messaging
+- Client-chosen sorting, caching, events or messaging
 - Automated tests (manual checks via the `.http` file and Swagger)
 - Docker / docker-compose (not for now)
 

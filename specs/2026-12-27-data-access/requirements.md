@@ -6,7 +6,7 @@
 
 ## Summary
 
-Build the persistence foundation of the Products service: the `Product` entity, the repository contract, an EF Core `ApplicationDbContext` on PostgreSQL, the repository implementation, DI registration, and an initial migration that includes a little seed data. No business logic and no endpoints yet; those are features #2 and #3.
+Build the persistence foundation of the Products service: the `Product` entity, the repository contract, an EF Core `ApplicationDbContext` on PostgreSQL, the repository implementation, DI registration, and an initial migration that includes a little seed data. No business logic and no endpoints yet; those are features #2 and #4.
 
 ## User stories
 
@@ -127,7 +127,7 @@ The entity, repository contract, repository implementation and seed data stay th
 ## Out of scope
 
 - DTOs, services, validation, mapping (#2)
-- Endpoints and removing Controllers (#3)
+- Endpoints and removing Controllers (#4)
 - Docker / docker-compose
 - Applying migrations automatically
 - Tests

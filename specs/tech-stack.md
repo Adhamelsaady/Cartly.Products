@@ -80,6 +80,7 @@ All methods are `async` (`Task<…>`).
 | Validation | **FluentValidation** (`FluentValidation.DependencyInjectionExtensions`) | Endpoints call `IValidator<T>` explicitly; failures return `Results.ValidationProblem(errors)`, which is a 400 with a field-to-messages dictionary |
 | Mapping | **Mapster** | `TypeAdapterConfig` registered in `AddCore()`; entity ↔ DTO with `.Adapt<T>()` |
 | Error handling | Custom `ExceptionHandlingMiddleware` | Registered first in the pipeline; logs with `ILogger`; returns 500 with a generic `ProblemDetails` JSON body (no exception details) |
+| Pagination | Offset (`pageNumber`, `pageSize`); `PaginationParameters` / `PagedResult<T>` in `Core/Common` | Default 10, max 50; invalid values return 400; fixed order `ProductName`, `ProductID`; `COUNT` + `LIMIT/OFFSET` in SQL |
 | Logging | Built-in `ILogger` | |
 | CORS | Named policy allowing `http://localhost:4200` | Any header, any method |
 

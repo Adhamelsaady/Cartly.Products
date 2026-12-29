@@ -1,4 +1,5 @@
 using System.Linq.Expressions;
+using Cartly.Products.Core.Common;
 using Cartly.Products.Core.Entities;
 using Cartly.Products.Core.RepositoryContracts;
 using Cartly.Products.Infrastructure.DbContext;
@@ -21,6 +22,17 @@ public class ProductsRepository(ApplicationDbContext dbContext) : IProductsRepos
             .AsNoTracking()
             .Where(condition)
             .ToListAsync();
+    }
+
+    public Task<PagedResult<Product>> GetProductsPaged(PaginationParameters pagination)
+    {
+        return ToPagedResultAsync(dbContext.Products.AsNoTracking(), pagination);
+    }
+
+    public Task<PagedResult<Product>> GetProductsByConditionPaged(
+        Expression<Func<Product, bool>> condition, PaginationParameters pagination)
+    {
+        return ToPagedResultAsync(dbContext.Products.AsNoTracking().Where(condition), pagination);
     }
 
     public async Task<Product?> GetProductByCondition(Expression<Func<Product, bool>> condition)
@@ -63,5 +75,21 @@ public class ProductsRepository(ApplicationDbContext dbContext) : IProductsRepos
             .ExecuteDeleteAsync();
 
         return affectedRows > 0;
+    }
+
+    // Count + one ordered page, both executed in SQL. The fixed order keeps pages stable.
+    private static async Task<PagedResult<Product>> ToPagedResultAsync(
+        IQueryable<Product> query, PaginationParameters pagination)
+    {
+        var totalCount = await query.CountAsync();
+
+        var items = await query
+            .OrderBy(p => p.ProductName)
+            .ThenBy(p => p.ProductID)
+            .Skip((pagination.PageNumber - 1) * pagination.PageSize)
+            .Take(pagination.PageSize)
+            .ToListAsync();
+
+        return new PagedResult<Product>(items, pagination.PageNumber, pagination.PageSize, totalCount);
     }
 }
