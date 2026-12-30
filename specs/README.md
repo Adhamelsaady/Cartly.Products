@@ -27,12 +27,14 @@ Sorting by name gives chronological order.
 
 ## Workflow
 
-1. Pick the next item from `roadmap.md`.
-2. Copy `_templates/feature/` to `specs/YYYY-MM-DD-feature-name/`.
-3. Write `requirements.md` → review.
-4. Write `plan.md` → review.
-5. Write `validation.md` → review.
-6. Implement following the plan.
-7. Run the validation checklist; mark the feature **Done** in `roadmap.md`.
+This project uses the global **`sdd`** Claude Code skill (`~/.claude/skills/sdd`). Say "we're using SDD" and Claude follows it.
 
-The general specs (`mission.md`, `tech-stack.md`, `roadmap.md`) are living documents — update them when a feature changes a decision.
+1. **Spec**: draft `requirements.md`, `plan.md` and `validation.md` for the next roadmap item → review.
+2. **Approve**: answer the open questions; decisions are recorded; status `Approved`.
+3. **Implement**: follow `plan.md` step by step; clean build.
+4. **Validate**: run every check, record results; the feature becomes `Done`.
+5. **Amend** at any time direction changes: update the specs first, then the code.
+
+Status lifecycle: `Draft — awaiting review` → `Approved` → `Done`. Roadmap: `Planned` → `In Spec` → `In Progress` → `Done`.
+
+The general specs (`mission.md`, `tech-stack.md`, `roadmap.md`) are living documents. Update them when a feature changes a decision.

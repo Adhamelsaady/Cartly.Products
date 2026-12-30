@@ -1,3 +1,4 @@
+using Cartly.Products.Api.ApiEndpoints;
 using Cartly.Products.Core;
 using Cartly.Products.Infrastructure;
 
@@ -6,7 +7,6 @@ var builder = WebApplication.CreateBuilder(args);
 builder.Services.AddInfrastructure(builder.Configuration);
 builder.Services.AddCore();
 
-builder.Services.AddControllers();
 builder.Services.AddOpenApi();
 
 var app = builder.Build();
@@ -15,13 +15,10 @@ if (app.Environment.IsDevelopment())
 {
     app.MapOpenApi();
 }
-
-if (!app.Environment.IsDevelopment())
+else
 {
     app.UseHttpsRedirection();
 }
 
-app.UseAuthorization();
-
-app.MapControllers();
+app.MapProductApiEndpoint();
 app.Run();
